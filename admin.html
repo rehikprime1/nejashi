@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nejashi Admin</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('nja-theme')==='dark'?'dark':'light';document.documentElement.lang=localStorage.getItem('nja-lang')==='am'?'am':'en'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Serif+Ethiopic:wght@500;700&family=Noto+Sans+Ethiopic:wght@300;400;600&display=swap">
+<style>
+:root{--disp:'Fraunces','Noto Serif Ethiopic',serif;--body:'Plus Jakarta Sans','Noto Sans Ethiopic',sans-serif;
+--bg:#e4d3b3;--ink:#2a1f14;--mut:#5a4833;--ac:#8f5412;--ac2:#b9792a;--line:rgba(60,38,15,.2);--glass:rgba(240,228,205,.5);--glassb:rgba(255,248,232,.65);--card:rgba(250,242,226,.55);--row:rgba(255,250,238,.55);
+--sh:rgba(70,45,15,.25);--pill:#2a1f14;--pilltx:#f6ead3;--inp:rgba(255,248,232,.55);--modal:#ecdcbd;--pos:#2c7a4b;--neg:#b3321d;--aura:rgba(160,96,20,.28)}
+[data-theme=dark]{--bg:#2a221a;--ink:#fff6ed;--mut:#d8cbb9;--ac:#e8b98a;--ac2:#f0cf9f;--line:rgba(255,246,237,.17);--glass:rgba(60,48,37,.5);--glassb:rgba(255,246,237,.2);--card:rgba(255,246,237,.07);--row:rgba(255,246,237,.06);
+--sh:rgba(0,0,0,.4);--pill:#fff6ed;--pilltx:#2a221a;--inp:rgba(255,246,237,.07);--modal:#362c22;--pos:#7fd39d;--neg:#ff8a73;--aura:rgba(232,185,138,.24)}
+html[lang=am]{--disp:'Noto Serif Ethiopic',serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;transition:background-color .6s,color .6s}
+button,input,select{font:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%}
+#bg{z-index:0}#fx{z-index:1;pointer-events:none}
+[data-theme=dark] #fx{mix-blend-mode:screen}
+#root{position:relative;z-index:2;height:100%}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--glassb);box-shadow:0 14px 44px var(--sh);transition:background .5s}
+.app{height:100dvh;display:grid;grid-template-columns:268px 1fr;gap:18px;padding:18px}
+.side{border-radius:26px;padding:18px 14px;display:flex;flex-direction:column;overflow:auto;animation:slin .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes slin{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.logo{display:flex;align-items:center;gap:11px;padding:4px 8px 16px}
+.logo svg{width:34px;height:34px;color:var(--ac);flex:none}
+.logo b{display:block;font:700 13px/1.1 var(--body);letter-spacing:.2em}.logo small{display:block;font:600 8.5px var(--body);letter-spacing:.34em;color:var(--ac);margin-top:3px}
+.grp{font:700 9.5px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);opacity:.8;padding:14px 12px 6px}
+html[lang=am] .grp{letter-spacing:0;font-size:12px;text-transform:none}
+.nv{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;background:none;border-radius:14px;cursor:pointer;font:600 13.5px var(--body);color:var(--ink);opacity:.8;text-align:left;transition:.25s;margin-bottom:3px}
+.nv svg{width:18px;height:18px;flex:none}.nv span{flex:1}
+.nv:hover{background:var(--row);opacity:1;transform:translateX(3px)}
+.nv.on{background:var(--pill);color:var(--pilltx);opacity:1;box-shadow:0 8px 22px var(--sh)}
+.bd{min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#fff;font:700 10.5px/20px var(--body);text-align:center;padding:0 6px}
+.nv.on .bd{background:var(--pilltx);color:var(--pill)}
+.sfoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.content{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
+.top{border-radius:22px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;flex:none;animation:dn .7s .1s cubic-bezier(.16,1,.3,1) both}
+@keyframes dn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+.srch{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:0 14px;height:42px;border-radius:14px;background:var(--inp);border:1px solid var(--line)}
+.srch svg{width:17px;height:17px;color:var(--mut);flex:none}
+.srch input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px}
+.ib{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--inp);display:grid;place-items:center;cursor:pointer;transition:.25s;flex:none;font:700 11px var(--body)}
+.ib:hover{background:var(--line);transform:translateY(-1px)}.ib svg{width:18px;height:18px}
+.ib .bd{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;line-height:18px;font-size:9.5px;padding:0 4px}
+.me{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border-radius:99px;background:var(--pill);color:var(--pilltx);flex:none}
+.me i{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--ac2),var(--ac));display:grid;place-items:center;font:700 13px var(--body);font-style:normal;color:#fff}
+.me span{font:600 12.5px var(--body);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu{display:none}
+.panel{flex:1;min-height:0;overflow:auto;border-radius:28px;padding:30px;animation:up .8s .15s cubic-bezier(.16,1,.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.sec{animation:sw .55s cubic-bezier(.16,1,.3,1) both}
+@keyframes sw{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+h1{font:500 clamp(30px,3.4vw,46px)/1.08 var(--disp);letter-spacing:-.01em}
+html[lang=am] h1{line-height:1.3;letter-spacing:0}
+.sub{color:var(--mut);font-size:14px;margin-top:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:99px;border:1px solid var(--line);background:var(--inp);cursor:pointer;font:600 12.5px var(--body);transition:.25s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px var(--sh)}
+.btn.p{background:var(--pill);color:var(--pilltx);border-color:transparent}
+.btn.ok{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;border-color:transparent}
+.btn.dg{color:var(--neg)}.btn.sm{padding:7px 14px;font-size:11.5px}
+.btn svg{width:15px;height:15px}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.card{border-radius:22px;background:var(--card);border:1px solid var(--glassb);padding:20px;transition:.35s;animation:up .7s both;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px var(--sh)}
+.card h3{font:700 13px var(--body);margin-bottom:2px}
+.card .s{font-size:12px;color:var(--mut)}
+.g{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:2fr 1fr}
+.stat .ic{width:40px;height:40px;border-radius:13px;background:var(--pill);color:var(--pilltx);display:grid;place-items:center;margin-bottom:14px}
+.stat .ic svg{width:19px;height:19px}
+.stat .v{font:500 clamp(24px,2.3vw,32px)/1.1 var(--disp);margin:2px 0}
+.stat .l{font:600 12.5px var(--body)}.stat .d{font-size:11.5px;color:var(--mut);margin-top:3px}
+.stat.big{grid-column:span 2;background:var(--pill);background:linear-gradient(135deg,var(--pill),color-mix(in srgb,var(--pill) 70%,var(--ac)));color:var(--pilltx)}
+.stat.big .ic{background:var(--pilltx);color:var(--pill)}.stat.big .d,.stat.big .s{color:var(--pilltx);opacity:.75}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.stat.big .pos,.stat.big .neg{color:var(--pilltx)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:none;cursor:pointer;font:600 12px var(--body);transition:.25s}
+.chip.on{background:var(--pill);color:var(--pilltx);border-color:transparent}
+.pill{display:inline-block;padding:4px 11px;border-radius:99px;font:700 10.5px var(--body);letter-spacing:.04em;background:var(--line)}
+.pill.a{background:rgba(185,121,42,.2);color:var(--ac)}.pill.g2{background:rgba(44,122,75,.16);color:var(--pos)}.pill.r{background:rgba(179,50,29,.14);color:var(--neg)}
+.tw{overflow-x:auto;margin:0 -6px;padding:0 6px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 8px;min-width:640px}
+.tbl th{font:700 10.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:left;padding:4px 14px}
+html[lang=am] .tbl th{letter-spacing:0;font-size:12.5px;text-transform:none}
+.tbl td{background:var(--row);padding:13px 14px;font-size:13.5px;vertical-align:middle;transition:.25s;border-block:1px solid transparent}
+.tbl td:first-child{border-radius:16px 0 0 16px;border-left:1px solid transparent}.tbl td:last-child{border-radius:0 16px 16px 0;text-align:right;white-space:nowrap}
+.tbl tr.r{animation:up .55s both}.tbl tr.r:hover td{background:var(--card);border-color:var(--line);box-shadow:0 8px 24px var(--sh)}
+.tbl .m{display:flex;align-items:center;gap:12px;font-weight:600}
+.av{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;display:grid;place-items:center;font:700 12px var(--body);flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.mh{display:flex;justify-content:space-between;align-items:center;margin:22px 0 4px;gap:10px;flex-wrap:wrap}
+.mh h3{font:500 22px var(--disp)}
+.empty{text-align:center;padding:50px 20px;color:var(--mut);border:1.5px dashed var(--line);border-radius:22px}
+.empty svg{width:72px;height:72px;color:var(--ac);opacity:.7;margin-bottom:10px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.cc{padding:0;cursor:pointer}
+.cc .im{aspect-ratio:16/10;background:linear-gradient(135deg,var(--row),var(--line));display:grid;place-items:center;overflow:hidden}
+.cc .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.cc:hover .im img{transform:scale(1.08)}
+.cc .im svg{width:60%;color:var(--ac);opacity:.7}
+.cc .bo{padding:16px 18px 18px}.cc h3{font:500 20px var(--disp);margin-bottom:6px}
+.cc .ct{position:absolute;top:12px;right:12px;background:var(--pill);color:var(--pilltx);border-radius:99px;padding:5px 12px;font:700 11px var(--body)}
+.cc .rw{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:4px}.cc .rw b{color:var(--ink)}
+.dots{display:flex;gap:5px;margin-top:10px}.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--line)}
+.tl{display:grid;gap:12px}
+.rp{display:flex;gap:14px;padding:16px;border-radius:18px;background:var(--row);border:1px solid transparent;transition:.3s;animation:up .55s both}
+.rp:hover{border-color:var(--line);transform:translateX(4px)}
+.rp .ri{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--pill);color:var(--pilltx)}.rp .ri svg{width:19px;height:19px}
+.rp .rb{flex:1;min-width:0}.rp b{display:block;font-size:14px}.rp small{color:var(--mut);font-size:12px}
+.rp ul{margin:8px 0 0 18px;font-size:12.5px;color:var(--mut)}
+.rp .q{font:600 10px var(--body);letter-spacing:.08em;color:var(--mut);white-space:nowrap}
+.bar{display:flex;align-items:flex-end;gap:8px}
+.fld{display:block;margin-bottom:14px}.fld>span{display:block;font:700 10.5px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+html[lang=am] .fld>span{letter-spacing:0;font-size:12.5px;text-transform:none}
+.in{width:100%;padding:13px 15px;font-size:15px;background:var(--inp);border:1px solid var(--line);border-radius:14px;outline:none;transition:.25s}
+.in:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--aura)}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 15px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:40px}
+select.in option{background:var(--modal);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--neg);background:rgba(179,50,29,.1);border:1px solid rgba(179,50,29,.35);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+.mdl{position:fixed;inset:0;z-index:100;display:flex;overflow:auto;padding:16px;background:rgba(15,10,5,.55);backdrop-filter:blur(8px);animation:fi .25s both}
+@keyframes fi{from{opacity:0}to{opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.mb{position:relative;margin:auto;width:min(520px,100%);background:var(--modal);border:1px solid var(--glassb);border-radius:26px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .4s cubic-bezier(.16,1,.3,1) both}
+.mb.w{width:min(860px,100%)}
+.mb h2{font:500 28px/1.1 var(--disp);margin-bottom:18px;padding-right:40px}
+.x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--inp);cursor:pointer;display:grid;place-items:center}.x svg{width:15px;height:15px}
+.up{display:flex;align-items:center;gap:14px;padding:12px;border:1.5px dashed var(--line);border-radius:16px;cursor:pointer}
+.up .av{width:60px;height:60px;border-radius:16px}.up input{display:none}
+.toasts{position:fixed;right:20px;bottom:20px;z-index:300;display:grid;gap:10px}
+.toast{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:16px;background:var(--pill);color:var(--pilltx);box-shadow:0 16px 40px rgba(0,0,0,.35);animation:tin .4s cubic-bezier(.16,1,.3,1) both;font-size:13.5px;max-width:min(92vw,380px)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.toast button{background:none;border:1px solid currentColor;border-radius:99px;color:inherit;padding:4px 12px;font:600 11.5px var(--body);cursor:pointer}
+.alert{display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:18px;background:rgba(185,121,42,.16);border:1px solid var(--ac);margin-bottom:16px;font-size:13.5px;animation:up .6s both}
+.lock{height:100dvh;display:grid;place-items:center;padding:16px}
+.lk{width:min(420px,100%);border-radius:28px;padding:34px 30px;animation:pop .6s cubic-bezier(.16,1,.3,1) both}
+.lk h1{font-size:34px;margin:6px 0 4px}
+@keyframes dsh{to{stroke-dashoffset:0}}
+.ch{width:100%;height:auto;display:block;overflow:visible}
+.gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 5}
+.bx{transform-box:fill-box;transform-origin:center bottom;animation:gr .9s cubic-bezier(.16,1,.3,1) both;transition:opacity .25s}
+@keyframes gr{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.lg{display:grid;gap:8px;margin-top:10px;font-size:12.5px}.lg div{display:flex;align-items:center;gap:8px}.lg i{width:10px;height:10px;border-radius:50%}.lg b{margin-left:auto}
+.ov{overflow:hidden}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}}
+@media(max-width:900px){
+.app{grid-template-columns:1fr;padding:10px;gap:10px}
+.side{position:fixed;z-index:50;left:10px;top:10px;bottom:10px;width:min(300px,86vw);transform:translateX(-115%);transition:transform .45s cubic-bezier(.16,1,.3,1);animation:none}
+.side.o{transform:none}.scr{position:fixed;inset:0;z-index:40;background:rgba(15,10,5,.5);backdrop-filter:blur(4px)}
+.menu{display:grid}.me span{display:none}.me{padding:4px}
+.panel{padding:18px;border-radius:22px}
+.g4{grid-template-columns:1fr 1fr}.stat.big{grid-column:span 2}
+}
+@media(max-width:520px){.g4{grid-template-columns:1fr}.stat.big{grid-column:auto}.row2{grid-template-columns:1fr}.top{padding:8px}.mb{padding:22px 18px}.toasts{left:12px;right:12px}.ib.hm{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><canvas id="fx"></canvas>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const {useState,useEffect,useRef,useMemo,useContext,createContext}=React;const h=htm.bind(React.createElement);
+const MODELS=['Byd sealion 06','Byd sealion 06 Dmi','Byd win plus Dmi','Byd Tang l','Byd Tang l Dmi','Byd yuan up','Byd yuan plus','Byd e7','Byd Songplus','VolsWagen id 9 era','Chang’an Q05','Toyota Bz3x','Byd leopard 07','Byd leopard 03'];
+const DK='nja-data',TK='nja-theme',LK='nja-lang',SK='nj-session',AK='nj-admin',DEF={u:'admin',p:'admin123'};
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const mkey=d=>String(d).slice(0,7);
+const num=v=>Math.round(v||0).toLocaleString('en-US');
+const etb=v=>(v<0?'-':'')+'ETB '+num(Math.abs(v));
+const MN={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],am:['ጃንዋሪ','ፌብሩዋሪ','ማርች','ኤፕሪል','ሜይ','ጁን','ጁላይ','ኦገስት','ሴፕቴምበር','ኦክቶበር','ኖቬምበር','ዲሴምበር']};
+const fmtD=(d,l)=>{if(!d)return'—';const[y,m,dd]=String(d).slice(0,10).split('-');return dd+' '+MN[l][+m-1]+' '+y};
+const fmtM=(k,l)=>{const[y,m]=k.split('-');return MN[l][+m-1]+' '+y};
+const EMPTY={shipments:[],commons:[],cars:[],sales:[],expenses:[],reports:[],monthsDone:[]};
+const loadS=()=>{try{const s=JSON.parse(localStorage.getItem(DK)||'null');return s?{...EMPTY,...s}:EMPTY}catch(e){return EMPTY}};
+/* Supabase later: replace loadS()/the save effect with async calls to your tables (shipments, commons, cars, sales, expenses, reports). */
+async function hashPw(pw,salt){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'p:'+salt+':'+pw}}
+const getAdmin=()=>{try{const a=JSON.parse(localStorage.getItem(AK)||'null');if(a&&a.u)return a}catch(e){}return{u:DEF.u}};
+async function checkAdmin(u,p){const a=getAdmin();return u.trim()===a.u&&(a.hash?await hashPw(p,a.salt)===a.hash:p===DEF.p)}
+const getSess=()=>{try{const s=JSON.parse(localStorage.getItem(SK)||sessionStorage.getItem(SK)||'null');return s&&s.role==='admin'?s:null}catch(e){return null}};
+const putSess=s=>{const j=JSON.stringify(s);try{localStorage.setItem(SK,j)}catch(e){}try{sessionStorage.setItem(SK,j)}catch(e){}};
+const dropSess=()=>{try{localStorage.removeItem(SK)}catch(e){}try{sessionStorage.removeItem(SK)}catch(e){}};
+function readImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)})}
+
+/* ---------- i18n ---------- */
+const D={
+dash:['Dashboard','ዳሽቦርድ'],ship:['Shipment','ጭነት'],cars:['Cars','መኪኖች'],sells:['Sells','ሽያጭ'],exp:['Expenses','ወጪዎች'],reps:['Reports','ሪፖርቶች'],sett:['Settings','ቅንብሮች'],
+overview:['Overview','አጠቃላይ'],ops:['Operations','ስራዎች'],finance:['Finance','ፋይናንስ'],system:['System','ሥርዓት'],
+search:['Search in this section…','በዚህ ክፍል ይፈልጉ…'],back:['Back to site','ወደ ድረ ገጹ'],logout:['Log out','ውጣ'],
+morning:['Good morning','እንደምን አደሩ'],afternoon:['Good afternoon','እንደምን ዋሉ'],evening:['Good evening','እንደምን አመሹ'],
+dsub:['Here is how Nejashi Car Center is doing today.','የነጃሺ መኪና ማዕከል ሁኔታ ዛሬ እንዲህ ነው።'],
+mprofit:['Monthly profit','ወርሃዊ ትርፍ'],mprofitS:['Revenue + commission minus cost and expenses','ገቢ + ኮሚሽን ሲቀነስ ወጪ'],m3:['3 months','3 ወር'],m6:['6 months','6 ወር'],m12:['12 months','12 ወር'],
+src:['Profit sources','የትርፍ ምንጮች'],srcS:['Where the money comes from','ገንዘቡ ከየት እንደሚመጣ'],sStock:['Stock car margin','የክምችት መኪና ትርፍ'],sComm:['Commissions','ኮሚሽኖች'],sOther:['Other stock cars','ሌሎች የክምችት መኪኖች'],
+profit:['Profit','ትርፍ'],profitD:['(Revenue + commission) − (cost price + expenses)','(ገቢ + ኮሚሽን) − (የመግዣ ዋጋ + ወጪ)'],
+revenue:['Revenue','ገቢ'],comm:['Commission','ኮሚሽን'],costp:['Cost price','የመግዣ ዋጋ'],
+instock:['Cars in stock','በክምችት ያሉ መኪኖች'],instockD:['Available in Cars','በመኪኖች ክፍል ያሉ'],costs:['Costs','ወጪዎች'],costsD:['From Expenses','ከወጪዎች ክፍል'],
+sval:['Stock value','የክምችት ዋጋ'],svalD:['Selling price of cars in stock','የክምችት መኪኖች የመሸጫ ዋጋ ድምር'],onway:['Cars on the way','በመንገድ ላይ ያሉ መኪኖች'],onwayD:['From Shipment','ከጭነት ክፍል'],
+sold:['Cars sold','የተሸጡ መኪኖች'],soldD:['All time','ሁሉም ጊዜ'],tmonth:['This month','በዚህ ወር'],tmonthD:['Net profit this month','የዚህ ወር የተጣራ ትርፍ'],avg:['Avg. profit per sale','አማካይ ትርፍ በሽያጭ'],avgD:['Across all sales','በሁሉም ሽያጮች'],
+recent:['Recent activity','የቅርብ ጊዜ እንቅስቃሴ'],none:['Nothing here yet','እስካሁን ምንም የለም'],low:['Low stock: only {n} car(s) left in stock.','ክምችት ዝቅተኛ ነው፦ {n} መኪና ብቻ ቀርቷል።'],
+add:['Add','ጨምር'],save:['Save','አስቀምጥ'],cancel:['Cancel','ሰርዝ'],del:['Delete','ሰርዝ'],close:['Close','ዝጋ'],actions:['Actions','እርምጃዎች'],other:['Other…','ሌላ…'],req:['Please fill in all required fields.','እባክዎ ሁሉንም አስፈላጊ መስኮች ይሙሉ።'],sure:['Are you sure?','እርግጠኛ ነዎት?'],
+addShip:['Add shipment','ጭነት ጨምር'],model:['Model','ሞዴል'],modelPick:['Select a model','ሞዴል ይምረጡ'],modelName:['Model name','የሞዴል ስም'],qty:['Amount of cars','የመኪኖች ብዛት'],arr:['Time of arrival','የመድረሻ ጊዜ'],supplier:['Supplier name','የአቅራቢ ስም'],arrived:['Arrived','ደርሷል'],
+inDays:['in {n} day(s)','በ{n} ቀን'],today:['Today','ዛሬ'],late:['{n} day(s) late','{n} ቀን ዘግይቷል'],status:['Status','ሁኔታ'],pending:['On the way','በመንገድ ላይ'],
+shipEmpty:['No shipments on the way. Add your next order.','በመንገድ ላይ ጭነት የለም። ቀጣዩን ትዕዛዝ ይጨምሩ።'],addNow:['Add to cars','ወደ መኪኖች ጨምር'],arrToast:['Shipment moved to Reports.','ጭነቱ ወደ ሪፖርቶች ተዛውሯል።'],
+common:['Common cars','የተለመዱ መኪኖች'],addCar:['Add car','መኪና ጨምር'],picture:['Add picture','ፎቶ ጨምር'],pickImg:['Choose from gallery','ከጋለሪ ይምረጡ'],cost:['Cost price (ETB)','የመግዣ ዋጋ (ብር)'],price:['Selling price (ETB)','የመሸጫ ዋጋ (ብር)'],chassis:['Chassis number','የሻሲ ቁጥር'],color:['Color','ቀለም'],
+noCommon:['Add a common car first (model + picture).','መጀመሪያ የተለመደ መኪና ይጨምሩ (ሞዴል + ፎቶ)።'],dupC:['A car with this chassis number already exists.','ይህ የሻሲ ቁጥር ያለው መኪና አስቀድሞ አለ።'],dupM:['This model is already added.','ይህ ሞዴል አስቀድሞ ተጨምሯል።'],inUse:['Cars of this model are in stock.','የዚህ ሞዴል መኪኖች በክምችት አሉ።'],
+carsEmpty:['No cars in stock yet. Add a car when it arrives.','እስካሁን በክምችት መኪና የለም። መኪና ሲደርስ ይጨምሩ።'],units:['{n} in stock','{n} በክምችት'],margin:['Margin','ትርፍ'],tapInfo:['Tap a card to see every car and its details.','የእያንዳንዱን መኪና ዝርዝር ለማየት ካርዱን ይንኩ።'],
+markSold:['Sold','ተሸጧል'],soldDate:['Sale date','የሽያጭ ቀን'],soldPrice:['Final selling price (ETB)','የመጨረሻ የመሸጫ ዋጋ (ብር)'],confirm:['Confirm sale','ሽያጩን አረጋግጥ'],
+type:['Type','አይነት'],stock:['Stock','ክምችት'],commission:['Commission','ኮሚሽን'],otherCar:['Other stock car','ሌላ የክምችት መኪና'],date:['Date','ቀን'],carModel:['Car model','የመኪና ሞዴል'],carName:['Name of the car','የመኪና ስም'],profitF:['Profit (ETB)','ትርፍ (ብር)'],
+total:['Total','ድምር'],sales:['sale(s)','ሽያጭ'],all:['All','ሁሉም'],sellEmpty:['No sales yet. Sold cars appear here automatically.','እስካሁን ሽያጭ የለም። የተሸጡ መኪኖች እዚህ ይታያሉ።'],
+addExp:['Add expense','ወጪ ጨምር'],reason:['Reason','ምክንያት'],amount:['Amount (ETB)','መጠን (ብር)'],expEmpty:['No expenses recorded yet. Add wifi, salaries, rent…','እስካሁን ወጪ አልተመዘገበም። ዋይፋይ፣ ደመወዝ፣ ኪራይ…'],allTime:['All time','ሁሉም ጊዜ'],
+rSold:['Car sold','መኪና ተሸጧል'],rShip:['Shipment arrived','ጭነት ደርሷል'],rExp:['Expense added','ወጪ ተጨምሯል'],rLow:['Low stock','ዝቅተኛ ክምችት'],rMonth:['Monthly report','ወርሃዊ ሪፖርት'],
+repEmpty:['No reports yet. Events will be listed here.','እስካሁን ሪፖርት የለም። ክስተቶች እዚህ ይዘረዘራሉ።'],tg:['Telegram bot not connected yet. Reports are queued here and will be sent when the bot is linked.','የቴሌግራም ቦት ገና አልተገናኘም። ሪፖርቶች እዚህ ተሰልፈው ቦቱ ሲገናኝ ይላካሉ።'],queued:['QUEUED','ተሰልፏል'],
+rSoldT:['{m} sold','{m} ተሸጧል'],rShipT:['{n} × {m} arrived from {s}','{n} × {m} ከ{s} ደርሷል'],rExpT:['{r}: {a}','{r}፦ {a}'],rLowT:['Only {n} car(s) left in stock','{n} መኪና ብቻ በክምችት ቀርቷል'],rMonthT:['Monthly report – {m}','ወርሃዊ ሪፖርት – {m}'],
+netp:['Net profit','የተጣራ ትርፍ'],sCars:['Cars sold','የተሸጡ መኪኖች'],sShips:['Shipments arrived','የደረሱ ጭነቶች'],
+account:['Admin login','የአድሚን መግቢያ'],accountS:['Used on the Log In page to open this dashboard.','ይህን ዳሽቦርድ ለመክፈት በመግቢያ ገጹ ላይ ይጠቀሙበታል።'],
+curPw:['Current password','የአሁኑ የይለፍ ቃል'],newU:['New username','አዲስ የተጠቃሚ ስም'],newP:['New password (min 6)','አዲስ የይለፍ ቃል (ቢያንስ 6)'],conP:['Confirm new password','አዲሱን የይለፍ ቃል ያረጋግጡ'],
+badPw:['Current password is wrong.','የአሁኑ የይለፍ ቃል ትክክል አይደለም።'],shortPw:['New password must be at least 6 characters.','አዲሱ የይለፍ ቃል ቢያንስ 6 ቁምፊ መሆን አለበት።'],noMatch:['Passwords do not match.','የይለፍ ቃላቱ አይመሳሰሉም።'],badU:['Username must be 3–20 letters, numbers, dots or underscores.','የተጠቃሚ ስም 3–20 ፊደል፣ ቁጥር፣ ነጥብ ወይም ከስር ማስመሪያ መሆን አለበት።'],saved:['Saved.','ተቀምጧል።'],
+appear:['Appearance','መልክ'],mode:['Mode','ሁነታ'],light:['Light','ብርሃን'],dark:['Dark','ጨለማ'],lang:['Language','ቋንቋ'],data:['Data','መረጃ'],dataS:['Everything is stored in this browser until Supabase is connected.','Supabase እስኪገናኝ ድረስ ሁሉም በዚህ አሳሽ ይቀመጣል።'],exportD:['Export backup','ምትኬ አውጣ'],reset:['Reset all data','ሁሉንም መረጃ አጽዳ'],resetQ:['This permanently deletes all shipments, cars, sales, expenses and reports. Continue?','ሁሉንም ጭነት፣ መኪና፣ ሽያጭና ወጪ በቋሚነት ይሰርዛል። ይቀጥሉ?'],
+lockT:['Admin access','የአድሚን መዳረሻ'],lockS:['Log in to open the dashboard.','ዳሽቦርዱን ለመክፈት ይግቡ።'],user:['Username','የተጠቃሚ ስም'],pass:['Password','የይለፍ ቃል'],login:['Log In','ግባ'],bad:['Wrong username or password.','የተጠቃሚ ስም ወይም የይለፍ ቃል ትክክል አይደለም።'],
+stockLbl:['In stock','በክምችት']};
+const Ctx=createContext();const useC=()=>useContext(Ctx);
+const IC={dash:'M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-3H4zM14 8h6V4h-6z',ship:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',cars:'M5 16l1.5-5a2 2 0 011.9-1.4h7.2a2 2 0 011.9 1.4L19 16M3 16h18v3H3zM7 19v1.5M17 19v1.5',sells:'M4 19V9M10 19V5M16 19v-7M22 19H2',exp:'M3 7h18v12H3zM3 11h18M16 15h2',reps:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',sett:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-1-3-2 .5-1.5-1.5.5-2-3-1-1 2h-2l-1-2-3 1 .5 2L5.5 8.5 3.5 8l-1 3 2 1v0l-2 1 1 3 2-.5L7 17.5l-.5 2 3 1 1-2h2l1 2 3-1-.5-2 1.5-1.5 2 .5 1-3z',
+bell:'M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 004 0',search:'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-4.3-4.3',menu:'M4 7h16M4 12h16M4 17h16',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',moon:'M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z',sun:'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+check:'M5 12.5l4.5 4.5L19 7.5',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',coin:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v10M15 9.5c-1-1-5-1.2-5 .8 0 2.6 5 1.4 5 4 0 2-4 2-5 .8',alert:'M12 3l10 18H2zM12 10v5M12 18v.5',out:'M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 8l-4 4 4 4M6 12h10',img:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5a1 1 0 100-2 1 1 0 000 2z'};
+const Ic=({n,s})=>h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style=${s}><path d=${IC[n]}/></svg>`;
+const Sil=()=>h`<svg viewBox="0 0 240 110" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 80V66q0-8 8-10l22-6 24-24q6-6 14-6h70q10 0 17 8l20 22 28 6q8 2 8 12v12q0 4-4 4h-16M66 84h108M34 84H14q-4 0-4-4"/><path d="M70 50l16-19h32v19zM126 31h28l18 19h-46z" opacity=".7"/><circle cx="50" cy="84" r="16"/><circle cx="50" cy="84" r="6"/><circle cx="190" cy="84" r="16"/><circle cx="190" cy="84" r="6"/></svg>`;
+const fill=(s,o)=>Object.keys(o).reduce((a,k)=>a.replace('{'+k+'}',o[k]),s);
+
+/* ---------- calculations ---------- */
+function calc(S){let rev=0,cost=0,comm=0,oth=0,exp=0;const mo={};const M=k=>mo[k]||(mo[k]={stock:0,comm:0,oth:0,exp:0,n:0});
+ S.sales.forEach(s=>{const m=M(mkey(s.date));m.n++;if(s.type==='stock'){rev+=s.price;cost+=s.cost;m.stock+=s.price-s.cost}else if(s.type==='commission'){comm+=s.profit;m.comm+=s.profit}else{oth+=s.profit;m.oth+=s.profit}});
+ S.expenses.forEach(e=>{exp+=e.amount;M(mkey(e.date)).exp+=e.amount});
+ const net=k=>{const m=mo[k];return m?m.stock+m.comm+m.oth-m.exp:0};
+ return{rev,cost,comm,oth,exp,profit:rev+comm+oth-cost-exp,mo,net,stockMargin:rev-cost,
+  stockN:S.cars.length,value:S.cars.reduce((a,c)=>a+c.price,0),onway:S.shipments.reduce((a,s)=>a+s.qty,0),sold:S.sales.length}}
+function monthsBack(n){const d=new Date(),out=[];for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+'-'+pad(x.getMonth()+1))}return out}
+const mkRep=(type,data)=>({id:uid(),type,ts:new Date().toISOString(),data,read:false});
+
+/* ---------- hooks / small components ---------- */
+function useCount(v,d=1000){const[x,setX]=useState(0),r=useRef(0);useEffect(()=>{const s=r.current,t0=performance.now();let f;const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);r.current=s+(v-s)*e;setX(r.current);if(p<1)f=requestAnimationFrame(step)};f=requestAnimationFrame(step);return()=>cancelAnimationFrame(f)},[v]);return x}
+const Money=({v})=>{const x=useCount(v);return etb(x)};
+const Cnt=({v})=>{const x=useCount(v);return num(x)};
+function Modal({title,onClose,children,wide}){useEffect(()=>{const k=e=>e.key==='Escape'&&onClose();addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
+ return h`<div class="mdl" onMouseDown=${e=>{if(e.target===e.currentTarget)onClose()}}><div class=${'mb'+(wide?' w':'')} role="dialog" aria-modal="true"><button class="x" onClick=${onClose} aria-label="close"><${Ic} n="x"/></button><h2>${title}</h2>${children}</div></div>`}
+const Fld=({l,children})=>h`<label class="fld"><span>${l}</span>${children}</label>`;
+const Empty=({m})=>h`<div class="empty"><${Sil}/><p>${m}</p></div>`;
+const Head=({t,s,children})=>h`<div class="ph"><div><h1>${t}</h1>${s?h`<p class="sub">${s}</p>`:null}</div><div class="acts">${children}</div></div>`;
+const match=(q,o)=>!q||JSON.stringify(Object.values(o).filter(v=>typeof v!=='object'||v===null)).toLowerCase().includes(q.toLowerCase());
+
+/* ---------- charts ---------- */
+function BarChart({data,lang}){const[hv,setHv]=useState(-1);const W=600,H=220,P=28;const max=Math.max(1,...data.map(d=>Math.abs(d.v))),hasNeg=data.some(d=>d.v<0);
+ const base=hasNeg?H/2:H-P,scale=(hasNeg?H/2-P:H-P*2)/max,bw=Math.min(54,(W-40)/data.length*.58),gap=(W-20)/data.length;
+ const last=data.length-1;
+ return h`<div><div style=${{minHeight:30,font:'500 26px var(--disp)'}}>${hv>=0?etb(data[hv].v):etb(data[last].v)} <span class="s" style=${{font:'500 12px var(--body)'}}>${fmtM(data[hv>=0?hv:last].k,lang)}</span></div>
+ <svg class="ch" viewBox=${'0 0 '+W+' '+(H+20)}>${[0,1,2,3].map(i=>h`<line key=${i} class="gl" x1="0" x2=${W} y1=${P+i*(H-P*2)/3} y2=${P+i*(H-P*2)/3}/>`)}
+ ${data.map((d,i)=>{const hh=Math.max(3,Math.abs(d.v)*scale),x=10+gap*i+(gap-bw)/2,y=d.v>=0?base-hh:base;
+  return h`<g key=${d.k} onMouseEnter=${()=>setHv(i)} onMouseLeave=${()=>setHv(-1)} onClick=${()=>setHv(i)} style=${{cursor:'pointer'}}>
+   <rect class="bx" x=${x} y=${y} width=${bw} height=${hh} rx="10" fill=${d.v<0?'var(--neg)':(i===(hv>=0?hv:last)?'var(--ac)':'var(--ac2)')} opacity=${hv>=0&&hv!==i?.45:i===last||hv===i?1:.7} style=${{animationDelay:i*.07+'s'}}/>
+   <text x=${x+bw/2} y=${H+14} textAnchor="middle" fontSize="11" fill="var(--mut)">${MN[lang][+d.k.slice(5)-1].slice(0,3)}</text></g>`})}</svg></div>`}
+function Donut({parts,total}){const[m,setM]=useState(false);useEffect(()=>{const t=setTimeout(()=>setM(true),120);return()=>clearTimeout(t)},[]);
+ const R=58,C=2*Math.PI*R,sum=parts.reduce((a,p)=>a+Math.max(0,p.v),0);let off=0;const cn=useCount(total);
+ return h`<div><div style=${{position:'relative',width:'min(190px,100%)',margin:'8px auto'}}><svg viewBox="0 0 150 150" style=${{width:'100%',transform:'rotate(-90deg)'}}><circle cx="75" cy="75" r=${R} fill="none" stroke="var(--line)" strokeWidth="16"/>
+ ${parts.map((p,i)=>{const len=sum>0?Math.max(0,p.v)/sum*C:0,el=h`<circle key=${i} cx="75" cy="75" r=${R} fill="none" stroke=${p.c} strokeWidth="16" strokeDasharray=${(m?len:0)+' '+C} strokeDashoffset=${-off} style=${{transition:'stroke-dasharray 1.2s cubic-bezier(.16,1,.3,1) '+i*.15+'s'}}/>`;off+=len;return el})}</svg>
+ <div style=${{position:'absolute',inset:0,display:'grid',placeItems:'center',textAlign:'center',font:'500 17px var(--disp)'}}>${etb(cn)}</div></div>
+ <div class="lg">${parts.map((p,i)=>h`<div key=${i}><i style=${{background:p.c}}></i>${p.l}<b>${etb(p.v)}</b></div>`)}</div></div>`}
+function Spark({vals}){const W=300,H=64,mx=Math.max(1,...vals.map(Math.abs)),mn=Math.min(0,...vals),r=Math.max(1,Math.max(...vals,0)-mn);
+ const pts=vals.map((v,i)=>[i*(W/Math.max(1,vals.length-1)),H-6-(v-mn)/r*(H-12)]),d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ return h`<svg viewBox=${'0 0 '+W+' '+H} style=${{width:'100%',height:64,marginTop:10}}><path d=${d+' L'+W+' '+H+' L0 '+H+'Z'} fill="currentColor" opacity=".12"/><path d=${d} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" pathLength="1" style=${{strokeDasharray:1,strokeDashoffset:1,animation:'dsh 1.6s .3s cubic-bezier(.16,1,.3,1) forwards'}}/></svg>`}
+
+/* ---------- Dashboard ---------- */
+function Dashboard(){const{t,lang,S,c,go,sess}=useC();const[rng,setRng]=useState(6);
+ const ms=monthsBack(rng).map(k=>({k,v:c.net(k)}));const cum=[];let a=0;monthsBack(12).forEach(k=>{a+=c.net(k);cum.push(a)});
+ const hr=new Date().getHours(),gr=hr<12?t('morning'):hr<17?t('afternoon'):t('evening');
+ const cm=mkey(today()),tm=c.net(cm),avg=c.sold?(c.stockMargin+c.comm+c.oth)/c.sold:0;
+ const stats=[['cars',t('instock'),c.stockN,t('instockD'),0,'cars'],['coin',t('costs'),c.exp,t('costsD'),1,'exp'],['sells',t('sval'),c.value,t('svalD'),1,'cars'],['ship',t('onway'),c.onway,t('onwayD'),0,'ship'],['sells',t('sold'),c.sold,t('soldD'),0,'sells'],['coin',t('tmonth'),tm,t('tmonthD'),1,'sells']];
+ const recent=S.reports.slice(0,4);
+ return h`<div class="sec"><${Head} t=${gr+', '+(sess.name||sess.username)} s=${t('dsub')}><button class="btn" onClick=${()=>go('ship')}><${Ic} n="plus"/>${t('addShip')}</button><button class="btn p" onClick=${()=>go('cars')}><${Ic} n="plus"/>${t('addCar')}</button><//>
+ ${c.stockN<=5&&(c.stockN>0||S.sales.length>0)?h`<div class="alert"><${Ic} n="alert" s=${{width:22,height:22,color:'var(--ac)',flex:'none'}}/>${fill(t('low'),{n:c.stockN})}</div>`:null}
+ <div class="g g3" style=${{marginBottom:16}}>
+  <div class="card" style=${{animationDelay:'.05s'}}><div style=${{display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap',alignItems:'center'}}><div><h3>${t('mprofit')}</h3><p class="s">${t('mprofitS')}</p></div>
+   <div class="chips">${[3,6,12].map(n=>h`<button key=${n} class=${'chip'+(rng===n?' on':'')} onClick=${()=>setRng(n)}>${t('m'+n)}</button>`)}</div></div>
+   <div style=${{marginTop:14}}><${BarChart} key=${rng} data=${ms} lang=${lang}/></div></div>
+  <div class="card" style=${{animationDelay:'.12s'}}><h3>${t('src')}</h3><p class="s">${t('srcS')}</p><${Donut} total=${c.stockMargin+c.comm+c.oth} parts=${[{l:t('sStock'),v:c.stockMargin,c:'var(--ac)'},{l:t('sComm'),v:c.comm,c:'#c9a15a'},{l:t('sOther'),v:c.oth,c:'#5d8fb0'}]}/></div></div>
+ <div class="g g4">
+  <div class="card stat big" style=${{animationDelay:'.18s'}}><div class="ic"><${Ic} n="coin"/></div><div class="l">${t('profit')}</div><div class=${'v '+(c.profit<0?'neg':'')}><${Money} v=${c.profit}/></div><div class="d">${t('profitD')}</div>
+   <div style=${{display:'flex',gap:16,flexWrap:'wrap',marginTop:10,fontSize:12}}><span>${t('revenue')}: <b>${etb(c.rev)}</b></span><span>${t('comm')}: <b>${etb(c.comm+c.oth)}</b></span><span>${t('costp')}: <b>${etb(c.cost)}</b></span><span>${t('costs')}: <b>${etb(c.exp)}</b></span></div><${Spark} vals=${cum}/></div>
+  ${stats.slice(0,4).map((s,i)=>h`<div key=${i} class="card stat" style=${{animationDelay:.24+i*.06+'s',cursor:'pointer'}} onClick=${()=>go(s[5])}><div class="ic"><${Ic} n=${s[0]}/></div><div class="v">${s[4]?h`<${Money} v=${s[2]}/>`:h`<${Cnt} v=${s[2]}/>`}</div><div class="l">${s[1]}</div><div class="d">${s[3]}</div></div>`)}
+  ${stats.slice(4).map((s,i)=>h`<div key=${i} class="card stat" style=${{animationDelay:.5+i*.06+'s',cursor:'pointer'}} onClick=${()=>go(s[5])}><div class="ic"><${Ic} n=${s[0]}/></div><div class=${'v '+(s[2]<0?'neg':'')}>${s[4]?h`<${Money} v=${s[2]}/>`:h`<${Cnt} v=${s[2]}/>`}</div><div class="l">${s[1]}</div><div class="d">${s[3]}</div></div>`)}</div>
+ <div class="mh"><h3>${t('recent')}</h3></div>${recent.length?h`<div class="tl">${recent.map((r,i)=>h`<${RepItem} key=${r.id} r=${r} i=${i} mini=${true}/>`)}</div>`:h`<${Empty} m=${t('none')}/>`}</div>`}
+
+/* ---------- Shipment ---------- */
+function Shipments(){const{t,lang,S,q,act}=useC();const[open,setOpen]=useState(false);const rows=S.shipments.filter(s=>match(q,s)).sort((a,b)=>a.date.localeCompare(b.date));
+ const days=d=>Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
+ return h`<div class="sec"><${Head} t=${t('ship')} s=${S.shipments.length+' · '+num(S.shipments.reduce((a,s)=>a+s.qty,0))+' '+t('onway').toLowerCase()}><button class="btn p" onClick=${()=>setOpen(true)}><${Ic} n="plus"/>${t('addShip')}</button><//>
+ ${rows.length?h`<div class="tw"><table class="tbl"><thead><tr><th>${t('model')}</th><th>${t('qty')}</th><th>${t('arr')}</th><th>${t('supplier')}</th><th>${t('status')}</th><th>${t('actions')}</th></tr></thead><tbody>
+ ${rows.map((s,i)=>{const d=days(s.date);return h`<tr key=${s.id} class="r" style=${{animationDelay:i*.05+'s'}}><td><div class="m"><span class="av">${s.model.slice(0,2).toUpperCase()}</span>${s.model}</div></td><td><b>${s.qty}</b></td><td>${fmtD(s.date,lang)}</td><td>${s.supplier}</td>
+  <td><span class=${'pill '+(d<0?'r':d===0?'g2':'a')}>${d<0?fill(t('late'),{n:-d}):d===0?t('today'):fill(t('inDays'),{n:d})}</span></td>
+  <td><button class="btn ok sm" onClick=${()=>act.arrive(s.id)}><${Ic} n="check"/>${t('arrived')}</button> <button class="btn sm dg" onClick=${()=>act.delShip(s.id)} aria-label=${t('del')}><${Ic} n="trash"/></button></td></tr>`})}</tbody></table></div>`:h`<${Empty} m=${t('shipEmpty')}/>`}
+ ${open?h`<${ShipForm} onClose=${()=>setOpen(false)}/>`:null}</div>`}
+function ShipForm({onClose}){const{t,act}=useC();const[f,setF]=useState({m:'',o:'',qty:'1',date:today(),sup:''}),[e,setE]=useState('');const s=k=>v=>setF(o=>({...o,[k]:v.target.value}));
+ const sub=ev=>{ev.preventDefault();const model=f.m==='__o'?f.o.trim():f.m,q=parseInt(f.qty,10);if(!model||!(q>0)||!f.date||!f.sup.trim())return setE(t('req'));act.addShip({model,qty:q,date:f.date,supplier:f.sup.trim()});onClose()};
+ return h`<${Modal} title=${t('addShip')} onClose=${onClose}><form onSubmit=${sub} noValidate>${e?h`<div class="err">${e}</div>`:null}
+ <${Fld} l=${t('model')}><select class="in" value=${f.m} onChange=${s('m')}><option value="">${t('modelPick')}</option>${MODELS.map(m=>h`<option key=${m} value=${m}>${m}</option>`)}<option value="__o">${t('other')}</option></select><//>
+ ${f.m==='__o'?h`<${Fld} l=${t('modelName')}><input class="in" value=${f.o} onChange=${s('o')} autoFocus/><//>`:null}
+ <div class="row2"><${Fld} l=${t('qty')}><input class="in" type="number" min="1" step="1" value=${f.qty} onChange=${s('qty')}/><//><${Fld} l=${t('arr')}><input class="in" type="date" value=${f.date} onChange=${s('date')}/><//></div>
+ <${Fld} l=${t('supplier')}><input class="in" value=${f.sup} onChange=${s('sup')}/><//>
+ <div class="acts" style=${{justifyContent:'flex-end'}}><button type="button" class="btn" onClick=${onClose}>${t('cancel')}</button><button class="btn p" type="submit">${t('save')}</button></div></form><//>`}
+
+/* ---------- Cars ---------- */
+function Cars(){const{t,S,q,act,pre,setPre}=useC();const[m,setM]=useState(null),[com,setCom]=useState(false),[add,setAdd]=useState(false);
+ useEffect(()=>{if(pre){setAdd(true)}},[pre]);
+ const groups=useMemo(()=>{const g={};S.cars.forEach(c=>{(g[c.model]=g[c.model]||[]).push(c)});return Object.keys(g).map(k=>({name:k,list:g[k]}))},[S.cars]);
+ const shown=groups.filter(g=>match(q,{n:g.name})||g.list.some(c=>match(q,c)));
+ const imgOf=n=>(S.commons.find(c=>c.name===n)||{}).img;
+ return h`<div class="sec"><${Head} t=${t('cars')} s=${t('tapInfo')}><button class="btn" onClick=${()=>setCom(true)}><${Ic} n="img"/>${t('common')}</button><button class="btn p" onClick=${()=>setAdd(true)}><${Ic} n="plus"/>${t('addCar')}</button><//>
+ ${shown.length?h`<div class="cg">${shown.map((g,i)=>{const v=g.list.reduce((a,c)=>a+c.price,0);return h`<div key=${g.name} class="card cc" style=${{animationDelay:i*.06+'s'}} onClick=${()=>setM(g.name)} role="button" tabIndex=${0} onKeyDown=${e=>e.key==='Enter'&&setM(g.name)}>
+  <div class="im">${imgOf(g.name)?h`<img src=${imgOf(g.name)} alt=${g.name}/>`:h`<${Sil}/>`}</div><span class="ct">${fill(t('units'),{n:g.list.length})}</span>
+  <div class="bo"><h3>${g.name}</h3><div class="rw"><span>${t('sval')}</span><b>${etb(v)}</b></div><div class="rw"><span>${t('chassis')}</span><b>${g.list.length}</b></div><div class="dots">${g.list.slice(0,6).map(c=>h`<i key=${c.id} title=${c.color} style=${{background:/^[a-z]+$/i.test(c.color)?c.color.toLowerCase():'var(--line)'}}></i>`)}</div></div></div>`})}</div>`:h`<${Empty} m=${t('carsEmpty')}/>`}
+ ${m?h`<${ModelModal} name=${m} onClose=${()=>setM(null)}/>`:null}${com?h`<${Commons} onClose=${()=>setCom(false)}/>`:null}
+ ${add?h`<${CarForm} pre=${pre} onClose=${()=>{setAdd(false);setPre(null)}} openCommon=${()=>{setAdd(false);setCom(true)}}/>`:null}</div>`}
+function ModelModal({name,onClose}){const{t,S,act}=useC();const list=S.cars.filter(c=>c.model===name);const[sell,setSell]=useState(null);useEffect(()=>{if(!list.length&&!sell)onClose()},[list.length]);
+ return h`<${Modal} wide=${true} title=${name+' · '+fill(t('units'),{n:list.length})} onClose=${onClose}><div class="tw"><table class="tbl"><thead><tr><th>${t('chassis')}</th><th>${t('color')}</th><th>${t('costp')}</th><th>${t('price')}</th><th>${t('margin')}</th><th>${t('actions')}</th></tr></thead><tbody>
+ ${list.map((c,i)=>h`<tr key=${c.id} class="r" style=${{animationDelay:i*.05+'s'}}><td><b>${c.chassis}</b></td><td>${c.color}</td><td>${etb(c.cost)}</td><td>${etb(c.price)}</td><td class=${c.price-c.cost<0?'neg':'pos'}><b>${etb(c.price-c.cost)}</b></td>
+ <td><button class="btn ok sm" onClick=${()=>setSell(c)}><${Ic} n="check"/>${t('markSold')}</button> <button class="btn sm dg" onClick=${()=>act.delCar(c.id)} aria-label=${t('del')}><${Ic} n="trash"/></button></td></tr>`)}</tbody></table></div>
+ ${sell?h`<${SellForm} car=${sell} onClose=${()=>setSell(null)}/>`:null}<//>`}
+function SellForm({car,onClose}){const{t,act}=useC();const[d,setD]=useState(today()),[p,setP]=useState(String(car.price));
+ const sub=e=>{e.preventDefault();const pr=parseFloat(p);if(!d||!(pr>=0))return;act.sell(car.id,d,pr);onClose()};
+ return h`<${Modal} title=${t('markSold')+' · '+car.model} onClose=${onClose}><form onSubmit=${sub} noValidate><div class="row2"><${Fld} l=${t('soldDate')}><input class="in" type="date" value=${d} onChange=${e=>setD(e.target.value)}/><//><${Fld} l=${t('soldPrice')}><input class="in" type="number" min="0" value=${p} onChange=${e=>setP(e.target.value)}/><//></div>
+ <div class="acts" style=${{justifyContent:'flex-end'}}><button type="button" class="btn" onClick=${onClose}>${t('cancel')}</button><button class="btn ok" type="submit">${t('confirm')}</button></div></form><//>`}
+function Commons({onClose}){const{t,S,act}=useC();const[n,setN]=useState(''),[img,setImg]=useState(''),[e,setE]=useState('');
+ const pick=async ev=>{const f=ev.target.files[0];if(f){try{setImg(await readImg(f))}catch(x){}}};
+ const sub=ev=>{ev.preventDefault();const nm=n.trim();if(!nm)return setE(t('req'));if(S.commons.some(c=>c.name.toLowerCase()===nm.toLowerCase()))return setE(t('dupM'));act.addCommon({name:nm,img});setN('');setImg('');setE('')};
+ return h`<${Modal} wide=${true} title=${t('common')} onClose=${onClose}><form onSubmit=${sub} noValidate>${e?h`<div class="err">${e}</div>`:null}
+ <div class="row2"><${Fld} l=${t('model')}><input class="in" list="ml" value=${n} onChange=${ev=>setN(ev.target.value)}/><datalist id="ml">${MODELS.map(m=>h`<option key=${m} value=${m}/>`)}</datalist><//>
+ <${Fld} l=${t('picture')}><label class="up"><span class="av">${img?h`<img src=${img} alt=""/>`:h`<${Ic} n="img" s=${{width:22,height:22}}/>`}</span><span>${t('pickImg')}</span><input type="file" accept="image/*" onChange=${pick}/></label><//></div>
+ <div class="acts" style=${{justifyContent:'flex-end',marginBottom:12}}><button class="btn p" type="submit"><${Ic} n="plus"/>${t('add')}</button></div></form>
+ <div class="tl">${S.commons.map(c=>{const used=S.cars.some(x=>x.model===c.name);return h`<div key=${c.id} class="rp"><span class="av" style=${{width:48,height:48}}>${c.img?h`<img src=${c.img} alt=""/>`:c.name.slice(0,2).toUpperCase()}</span><div class="rb" style=${{alignSelf:'center'}}><b>${c.name}</b></div><button class="btn sm dg" disabled=${used} title=${used?t('inUse'):''} onClick=${()=>act.delCommon(c.id)}><${Ic} n="trash"/></button></div>`})}</div><//>`}
+function CarForm({onClose,openCommon,pre}){const{t,S,act}=useC();const[f,setF]=useState({m:(S.commons.find(c=>pre&&c.name.toLowerCase()===pre.toLowerCase())||{}).name||'',cost:'',price:'',ch:'',col:''}),[e,setE]=useState('');const s=k=>v=>setF(o=>({...o,[k]:v.target.value}));
+ const sub=ev=>{ev.preventDefault();const cost=parseFloat(f.cost),price=parseFloat(f.price),ch=f.ch.trim();if(!f.m||!(cost>=0)||!(price>=0)||f.cost===''||f.price===''||!ch||!f.col.trim())return setE(t('req'));
+  if(S.cars.some(c=>c.chassis.toLowerCase()===ch.toLowerCase())||S.sales.some(x=>x.chassis&&x.chassis.toLowerCase()===ch.toLowerCase()))return setE(t('dupC'));
+  act.addCar({model:f.m,cost,price,chassis:ch,color:f.col.trim()});onClose()};
+ return h`<${Modal} title=${t('addCar')} onClose=${onClose}>${!S.commons.length?h`<div class="empty" style=${{padding:24}}><p>${t('noCommon')}</p><br/><button class="btn p" onClick=${openCommon}>${t('common')}</button></div>`:h`<form onSubmit=${sub} noValidate>${e?h`<div class="err">${e}</div>`:null}
+ <${Fld} l=${t('model')}><select class="in" value=${f.m} onChange=${s('m')}><option value="">${t('modelPick')}</option>${S.commons.map(c=>h`<option key=${c.id} value=${c.name}>${c.name}</option>`)}</select><//>
+ <div class="row2"><${Fld} l=${t('cost')}><input class="in" type="number" min="0" value=${f.cost} onChange=${s('cost')}/><//><${Fld} l=${t('price')}><input class="in" type="number" min="0" value=${f.price} onChange=${s('price')}/><//></div>
+ <div class="row2"><${Fld} l=${t('chassis')}><input class="in" value=${f.ch} onChange=${s('ch')} autoCapitalize="characters"/><//><${Fld} l=${t('color')}><input class="in" list="cl" value=${f.col} onChange=${s('col')}/><datalist id="cl">${['White','Black','Silver','Grey','Blue','Red','Green','Brown','Gold'].map(c=>h`<option key=${c} value=${c}/>`)}</datalist><//></div>
+ <div class="acts" style=${{justifyContent:'flex-end'}}><button type="button" class="btn" onClick=${onClose}>${t('cancel')}</button><button class="btn p" type="submit">${t('save')}</button></div></form>`}<//>`}
+
+/* ---------- Sells ---------- */
+function Sells(){const{t,lang,S,q,act}=useC();const[open,setOpen]=useState(false),[fm,setFm]=useState('all');
+ const list=S.sales.filter(s=>match(q,s)).sort((a,b)=>b.date.localeCompare(a.date));const months=[...new Set(S.sales.map(s=>mkey(s.date)))].sort().reverse();
+ const prof=s=>s.type==='stock'?s.price-s.cost:s.profit;const tn={stock:t('stock'),commission:t('commission'),other:t('otherCar')};
+ const grp=months.filter(m=>fm==='all'||fm===m).map(m=>({m,l:list.filter(s=>mkey(s.date)===m)})).filter(g=>g.l.length);
+ return h`<div class="sec"><${Head} t=${t('sells')} s=${S.sales.length+' '+t('sales')}><button class="btn p" onClick=${()=>setOpen(true)}><${Ic} n="plus"/>${t('add')}</button><//>
+ ${months.length?h`<div class="chips" style=${{marginBottom:6}}><button class=${'chip'+(fm==='all'?' on':'')} onClick=${()=>setFm('all')}>${t('all')}</button>${months.map(m=>h`<button key=${m} class=${'chip'+(fm===m?' on':'')} onClick=${()=>setFm(m)}>${fmtM(m,lang)}</button>`)}</div>`:null}
+ ${grp.length?grp.map(g=>{const sum=g.l.reduce((a,s)=>a+prof(s),0);return h`<div key=${g.m}><div class="mh"><h3>${fmtM(g.m,lang)}</h3><span class="pill a">${g.l.length} ${t('sales')} · ${t('profit')}: ${etb(sum)}</span></div>
+ <div class="tw"><table class="tbl"><thead><tr><th>${t('date')}</th><th>${t('type')}</th><th>${t('model')}</th><th>${t('chassis')}</th><th>${t('costp')}</th><th>${t('price')}</th><th>${t('profit')}</th><th>${t('actions')}</th></tr></thead><tbody>
+ ${g.l.map((s,i)=>h`<tr key=${s.id} class="r" style=${{animationDelay:i*.04+'s'}}><td>${fmtD(s.date,lang)}</td><td><span class=${'pill '+(s.type==='stock'?'g2':'a')}>${tn[s.type]}</span></td><td><div class="m"><span class="av">${(s.model||s.name||'?').slice(0,2).toUpperCase()}</span>${s.model||s.name}${s.type==='other'&&s.name&&s.model?' · '+s.model:''}</div></td><td>${s.chassis||'—'}</td><td>${s.type==='stock'?etb(s.cost):'—'}</td><td>${s.type==='stock'?etb(s.price):'—'}</td><td class=${prof(s)<0?'neg':'pos'}><b>${etb(prof(s))}</b></td>
+ <td><button class="btn sm dg" onClick=${()=>act.delSale(s.id)} aria-label=${t('del')}><${Ic} n="trash"/></button></td></tr>`)}</tbody></table></div></div>`}):h`<${Empty} m=${t('sellEmpty')}/>`}
+ ${open?h`<${SaleForm} onClose=${()=>setOpen(false)}/>`:null}</div>`}
+function SaleForm({onClose}){const{t,act}=useC();const[ty,setTy]=useState('commission'),[f,setF]=useState({model:'',name:'',ch:'',date:today(),profit:''}),[e,setE]=useState('');const s=k=>v=>setF(o=>({...o,[k]:v.target.value}));
+ const sub=ev=>{ev.preventDefault();const p=parseFloat(f.profit);if(f.profit===''||isNaN(p)||!f.date)return setE(t('req'));
+  if(ty==='commission'){if(!f.model.trim())return setE(t('req'));act.addSale({type:'commission',model:f.model.trim(),date:f.date,profit:p})}
+  else{if(!f.name.trim()||!f.ch.trim())return setE(t('req'));act.addSale({type:'other',name:f.name.trim(),model:f.model.trim(),chassis:f.ch.trim(),date:f.date,profit:p})}onClose()};
+ return h`<${Modal} title=${t('add')} onClose=${onClose}><div class="chips" style=${{marginBottom:16}}>${[['commission',t('commission')],['other',t('otherCar')]].map(a=>h`<button key=${a[0]} type="button" class=${'chip'+(ty===a[0]?' on':'')} onClick=${()=>{setTy(a[0]);setE('')}}>${a[1]}</button>`)}</div>
+ <form onSubmit=${sub} noValidate>${e?h`<div class="err">${e}</div>`:null}
+ ${ty==='commission'?h`<${Fld} l=${t('carModel')}><input class="in" list="ml2" value=${f.model} onChange=${s('model')}/><datalist id="ml2">${MODELS.map(m=>h`<option key=${m} value=${m}/>`)}</datalist><//>`
+ :h`<${Fld} l=${t('carName')}><input class="in" value=${f.name} onChange=${s('name')}/><//><div class="row2"><${Fld} l=${t('model')}><input class="in" value=${f.model} onChange=${s('model')}/><//><${Fld} l=${t('chassis')}><input class="in" value=${f.ch} onChange=${s('ch')}/><//></div>`}
+ <div class="row2"><${Fld} l=${t('date')}><input class="in" type="date" value=${f.date} onChange=${s('date')}/><//><${Fld} l=${t('profitF')}><input class="in" type="number" value=${f.profit} onChange=${s('profit')}/><//></div>
+ <div class="acts" style=${{justifyContent:'flex-end'}}><button type="button" class="btn" onClick=${onClose}>${t('cancel')}</button><button class="btn p" type="submit">${t('save')}</button></div></form><//>`}
+
+/* ---------- Expenses ---------- */
+function Expenses(){const{t,lang,S,q,act,c}=useC();const[open,setOpen]=useState(false);const list=S.expenses.filter(e=>match(q,e)).sort((a,b)=>b.date.localeCompare(a.date));const cm=c.mo[mkey(today())];
+ return h`<div class="sec"><${Head} t=${t('exp')} s=${t('allTime')+': '+etb(c.exp)+' · '+t('tmonth')+': '+etb(cm?cm.exp:0)}><button class="btn p" onClick=${()=>setOpen(true)}><${Ic} n="plus"/>${t('addExp')}</button><//>
+ ${list.length?h`<div class="tw"><table class="tbl"><thead><tr><th>${t('reason')}</th><th>${t('date')}</th><th>${t('amount')}</th><th>${t('actions')}</th></tr></thead><tbody>${list.map((e,i)=>h`<tr key=${e.id} class="r" style=${{animationDelay:i*.04+'s'}}><td><div class="m"><span class="av"><${Ic} n="coin" s=${{width:17,height:17}}/></span>${e.reason}</div></td><td>${fmtD(e.date,lang)}</td><td><b>${etb(e.amount)}</b></td><td><button class="btn sm dg" onClick=${()=>act.delExp(e.id)} aria-label=${t('del')}><${Ic} n="trash"/></button></td></tr>`)}</tbody></table></div>`:h`<${Empty} m=${t('expEmpty')}/>`}
+ ${open?h`<${ExpForm} onClose=${()=>setOpen(false)}/>`:null}</div>`}
+function ExpForm({onClose}){const{t,act}=useC();const[f,setF]=useState({r:'',a:'',d:today()}),[e,setE]=useState('');const s=k=>v=>setF(o=>({...o,[k]:v.target.value}));
+ const sub=ev=>{ev.preventDefault();const a=parseFloat(f.a);if(!f.r.trim()||!(a>0)||!f.d)return setE(t('req'));act.addExp({reason:f.r.trim(),amount:a,date:f.d});onClose()};
+ return h`<${Modal} title=${t('addExp')} onClose=${onClose}><form onSubmit=${sub} noValidate>${e?h`<div class="err">${e}</div>`:null}<${Fld} l=${t('reason')}><input class="in" value=${f.r} onChange=${s('r')} autoFocus/><//>
+ <div class="row2"><${Fld} l=${t('amount')}><input class="in" type="number" min="0" value=${f.a} onChange=${s('a')}/><//><${Fld} l=${t('date')}><input class="in" type="date" value=${f.d} onChange=${s('d')}/><//></div>
+ <div class="acts" style=${{justifyContent:'flex-end'}}><button type="button" class="btn" onClick=${onClose}>${t('cancel')}</button><button class="btn p" type="submit">${t('save')}</button></div></form><//>`}
+
+/* ---------- Reports ---------- */
+const RI={sold:['sells','rSold'],shipment:['ship','rShip'],expense:['coin','rExp'],lowstock:['alert','rLow'],monthly:['reps','rMonth']};
+function RepItem({r,i,mini}){const{t,lang}=useC();const d=r.data;const[ic,lb]=RI[r.type];
+ const title=r.type==='sold'?fill(t('rSoldT'),{m:d.model}):r.type==='shipment'?fill(t('rShipT'),{n:d.qty,m:d.model,s:d.supplier}):r.type==='expense'?fill(t('rExpT'),{r:d.reason,a:etb(d.amount)}):r.type==='lowstock'?fill(t('rLowT'),{n:d.count}):fill(t('rMonthT'),{m:fmtM(d.month,lang)});
+ const dt=new Date(r.ts),stamp=fmtD(r.ts.slice(0,10),lang)+' '+pad(dt.getHours())+':'+pad(dt.getMinutes());
+ return h`<div class="rp" style=${{animationDelay:i*.05+'s'}}><div class="ri"><${Ic} n=${ic}/></div><div class="rb"><b>${title}</b><small>${t(lb)} · ${stamp}</small>
+ ${r.type==='sold'?h`<ul><li>${t('chassis')}: ${d.chassis} · ${t('price')}: ${etb(d.price)} · ${t('profit')}: ${etb(d.profit)}</li></ul>`:null}
+ ${r.type==='shipment'?h`<ul><li>${t('arr')}: ${fmtD(d.date,lang)}</li></ul>`:null}
+ ${r.type==='monthly'&&!mini?h`<ul><li><b>${t('netp')}: ${etb(d.net)}</b></li><li>${t('sCars')}: ${d.sold.length}${d.sold.length?' — '+d.sold.map(s=>s.model+' ('+s.chassis+')').join(', '):''}</li><li>${t('sShips')}: ${d.ships.length}${d.ships.length?' — '+d.ships.map(s=>s.qty+'× '+s.model).join(', '):''}</li></ul>`:null}</div>${mini?null:h`<span class="q">${t('queued')}</span>`}</div>`}
+function Reports(){const{t,S,q}=useC();const[f,setF]=useState('all');const list=S.reports.filter(r=>(f==='all'||r.type===f)&&match(q,{x:JSON.stringify(r.data)+r.type}));
+ return h`<div class="sec"><${Head} t=${t('reps')} s=${t('tg')}/><div class="chips" style=${{marginBottom:16}}><button class=${'chip'+(f==='all'?' on':'')} onClick=${()=>setF('all')}>${t('all')}</button>${Object.keys(RI).map(k=>h`<button key=${k} class=${'chip'+(f===k?' on':'')} onClick=${()=>setF(k)}>${t(RI[k][1])}</button>`)}</div>
+ ${list.length?h`<div class="tl">${list.map((r,i)=>h`<${RepItem} key=${r.id} r=${r} i=${Math.min(i,10)}/>`)}</div>`:h`<${Empty} m=${t('repEmpty')}/>`}</div>`}
+
+/* ---------- Settings ---------- */
+function Settings(){const{t,lang,setLang,dark,setDark,sess,setSess,act}=useC();const a=getAdmin();const[f,setF]=useState({cur:'',u:a.u,p:'',p2:''}),[e,setE]=useState(''),[ok,setOk]=useState('');const s=k=>v=>{setF(o=>({...o,[k]:v.target.value}));setE('');setOk('')};
+ const sub=async ev=>{ev.preventDefault();setE('');setOk('');const u=f.u.trim();
+  if(!f.cur||!u)return setE(t('req'));if(!(await checkAdmin(getAdmin().u,f.cur)))return setE(t('badPw'));
+  if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return setE(t('badU'));
+  let rec={u};const old=getAdmin();if(f.p||f.p2){if(f.p.length<6)return setE(t('shortPw'));if(f.p!==f.p2)return setE(t('noMatch'));const salt=uid()+uid();rec={u,salt,hash:await hashPw(f.p,salt)}}else if(old.hash){rec={u,salt:old.salt,hash:old.hash}}else{rec={u,salt:'',hash:'',p:undefined};const salt=uid()+uid();rec={u,salt,hash:await hashPw(DEF.p,salt)}}
+  try{localStorage.setItem(AK,JSON.stringify(rec))}catch(x){return setE(t('req'))}
+  const ns={...sess,username:u};putSess(ns);setSess(ns);setF({cur:'',u,p:'',p2:''});setOk(t('saved'))};
+ return h`<div class="sec"><${Head} t=${t('sett')}/><div class="g" style=${{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,340px),1fr))'}}>
+ <div class="card"><h3>${t('account')}</h3><p class="s" style=${{marginBottom:16}}>${t('accountS')}</p><form onSubmit=${sub} noValidate>${e?h`<div class="err">${e}</div>`:null}${ok?h`<div class="err" style=${{color:'var(--pos)',background:'rgba(44,122,75,.12)',borderColor:'var(--pos)'}}>${ok}</div>`:null}
+ <${Fld} l=${t('curPw')}><input class="in" type="password" autoComplete="current-password" value=${f.cur} onChange=${s('cur')}/><//><${Fld} l=${t('newU')}><input class="in" autoComplete="username" autoCapitalize="none" value=${f.u} onChange=${s('u')}/><//>
+ <${Fld} l=${t('newP')}><input class="in" type="password" autoComplete="new-password" value=${f.p} onChange=${s('p')}/><//><${Fld} l=${t('conP')}><input class="in" type="password" autoComplete="new-password" value=${f.p2} onChange=${s('p2')}/><//>
+ <button class="btn p" type="submit">${t('save')}</button></form></div>
+ <div class="card"><h3>${t('appear')}</h3><p class="s" style=${{marginBottom:16}}> </p><${Fld} l=${t('mode')}><div class="chips"><button class=${'chip'+(!dark?' on':'')} onClick=${()=>setDark(false)}>${t('light')}</button><button class=${'chip'+(dark?' on':'')} onClick=${()=>setDark(true)}>${t('dark')}</button></div><//>
+ <${Fld} l=${t('lang')}><div class="chips"><button class=${'chip'+(lang==='en'?' on':'')} onClick=${()=>setLang('en')}>English</button><button class=${'chip'+(lang==='am'?' on':'')} onClick=${()=>setLang('am')}>አማርኛ</button></div><//>
+ <h3 style=${{marginTop:22}}>${t('data')}</h3><p class="s" style=${{marginBottom:12}}>${t('dataS')}</p><div class="acts"><button class="btn" onClick=${act.exportD}>${t('exportD')}</button><button class="btn dg" onClick=${act.resetD}>${t('reset')}</button></div></div></div></div>`}
+
+/* ---------- Lock + Shell ---------- */
+function Lock({t,onOk}){const[u,setU]=useState(''),[p,setP]=useState(''),[e,setE]=useState(''),[b,setB]=useState(false);
+ const sub=async ev=>{ev.preventDefault();if(b)return;setB(true);if(await checkAdmin(u,p)){const s={role:'admin',username:u.trim(),name:u.trim()};putSess(s);onOk(s)}else{setE(t('bad'));setB(false)}};
+ return h`<div class="lock"><form class="lk glass" onSubmit=${sub} noValidate><div class="logo" style=${{padding:0}}><${Logo}/><div><b>NEJASHI</b><small>ADMIN</small></div></div><h1>${t('lockT')}</h1><p class="sub" style=${{marginBottom:18}}>${t('lockS')}</p>${e?h`<div class="err">${e}</div>`:null}
+ <${Fld} l=${t('user')}><input class="in" autoComplete="username" autoCapitalize="none" value=${u} onChange=${x=>{setU(x.target.value);setE('')}}/><//><${Fld} l=${t('pass')}><input class="in" type="password" autoComplete="current-password" value=${p} onChange=${x=>{setP(x.target.value);setE('')}}/><//>
+ <button class="btn p" style=${{width:'100%'}} disabled=${b}>${t('login')}</button><p style=${{textAlign:'center',marginTop:14}}><a href="index.html" style=${{color:'var(--ac)',fontSize:13}}>${t('back')}</a></p></form></div>`}
+const Logo=()=>h`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="16" cy="16" r="13" opacity=".45"/><path d="M6.5 21a10 10 0 1119 0"/><path d="M16 21l5-7"/><circle cx="16" cy="21" r="1.7" fill="currentColor"/></svg>`;
+const NAV=[['overview',['dash']],['ops',['ship','cars']],['finance',['sells','exp','reps']],['system',['sett']]];
+
+function App(){
+ const[sess,setSess]=useState(getSess),[lang,setLang]=useState(()=>document.documentElement.lang==='am'?'am':'en'),[dark,setDark]=useState(()=>document.documentElement.dataset.theme==='dark');
+ const[S,setS]=useState(loadS),[sec,setSec]=useState('dash'),[q,setQ]=useState(''),[drawer,setDrawer]=useState(false),[toasts,setToasts]=useState([]),[pre,setPre]=useState(null),[dlg,setDlg]=useState(null);
+ const t=k=>D[k]?D[k][lang==='am'?1:0]:k;
+ useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem(LK,lang)}catch(e){}},[lang]);
+ useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem(TK,dark?'dark':'light')}catch(e){}},[dark]);
+ useEffect(()=>{try{localStorage.setItem(DK,JSON.stringify(S))}catch(e){toast(lang==='am'?'ማከማቻ ሞልቷል፤ ፎቶዎችን ያሳንሱ።':'Browser storage is full. Use smaller pictures.')}},[S]);
+ const toast=(m,btn)=>{const id=uid();setToasts(o=>[...o,{id,m,btn}]);setTimeout(()=>setToasts(o=>o.filter(x=>x.id!==id)),btn?7000:3500)};
+ const ask=(fn,msg)=>setDlg({fn,msg});
+ const go=s=>{setSec(s);setQ('');setDrawer(false);window.__sec=['dash','ship','cars','sells','exp','reps','sett'].indexOf(s)/6};
+ useEffect(()=>{window.__sec=0;const d=init();return d},[]);
+ /* monthly report generator: runs when a month has ended */
+ useEffect(()=>{const run=()=>setS(p=>{const cur=mkey(today()),ms=new Set();p.sales.forEach(s=>ms.add(mkey(s.date)));p.expenses.forEach(e=>ms.add(mkey(e.date)));p.reports.forEach(r=>r.type==='shipment'&&ms.add(mkey(r.ts)));
+  const todo=[...ms].filter(m=>m<cur&&!p.monthsDone.includes(m)).sort();if(!todo.length)return p;const c=calc(p);
+  const reps=todo.map(m=>({...mkRep('monthly',{month:m,net:c.net(m),sold:p.sales.filter(s=>mkey(s.date)===m&&s.type==='stock').map(s=>({model:s.model,chassis:s.chassis,price:s.price})),ships:p.reports.filter(r=>r.type==='shipment'&&mkey(r.ts)===m).map(r=>r.data)}),ts:new Date(+m.slice(0,4),+m.slice(5),1).toISOString()}));
+  return{...p,reports:[...reps.reverse(),...p.reports],monthsDone:[...p.monthsDone,...todo]}});run();const i=setInterval(run,60000);return()=>clearInterval(i)},[]);
+ useEffect(()=>{if(sec==='reps')setS(p=>p.reports.some(r=>!r.read)?{...p,reports:p.reports.map(r=>({...r,read:true}))}:p)},[sec,S.reports.length]);
+ const lowR=(p,cars,reports)=>cars.length<p.cars.length&&cars.length<=5?[mkRep('lowstock',{count:cars.length}),...reports]:reports;
+ const act={
+  addShip:f=>{setS(p=>({...p,shipments:[...p.shipments,{id:uid(),...f}]}));toast(t('saved'))},
+  delShip:id=>ask(()=>setS(p=>({...p,shipments:p.shipments.filter(s=>s.id!==id)}))),
+  arrive:id=>{const s=S.shipments.find(x=>x.id===id);if(!s)return;setS(p=>({...p,shipments:p.shipments.filter(x=>x.id!==id),reports:[mkRep('shipment',{model:s.model,qty:s.qty,supplier:s.supplier,date:s.date}),...p.reports]}));toast(t('arrToast'),{l:t('addNow'),f:()=>{setPre(s.model);go('cars')}})},
+  addCommon:f=>setS(p=>({...p,commons:[...p.commons,{id:uid(),...f}]})),delCommon:id=>setS(p=>({...p,commons:p.commons.filter(c=>c.id!==id)})),
+  addCar:f=>{setS(p=>({...p,cars:[...p.cars,{id:uid(),...f,added:today()}]}));toast(t('saved'))},
+  delCar:id=>ask(()=>setS(p=>{const cars=p.cars.filter(c=>c.id!==id);return{...p,cars,reports:lowR(p,cars,p.reports)}})),
+  sell:(id,date,price)=>setS(p=>{const c=p.cars.find(x=>x.id===id);if(!c)return p;const cars=p.cars.filter(x=>x.id!==id);
+   const sale={id:uid(),type:'stock',date,model:c.model,chassis:c.chassis,color:c.color,cost:c.cost,price};
+   return{...p,cars,sales:[...p.sales,sale],reports:lowR(p,cars,[mkRep('sold',{model:c.model,chassis:c.chassis,price,profit:price-c.cost}),...p.reports])}}),
+  addSale:f=>{setS(p=>({...p,sales:[...p.sales,{id:uid(),...f}]}));toast(t('saved'))},delSale:id=>ask(()=>setS(p=>({...p,sales:p.sales.filter(s=>s.id!==id)}))),
+  addExp:f=>{setS(p=>({...p,expenses:[...p.expenses,{id:uid(),...f}],reports:[mkRep('expense',{reason:f.reason,amount:f.amount}),...p.reports]}));toast(t('saved'))},delExp:id=>ask(()=>setS(p=>({...p,expenses:p.expenses.filter(e=>e.id!==id)}))),
+  exportD:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='nejashi-backup-'+today()+'.json';a.click()},
+  resetD:()=>ask(()=>setS(EMPTY),t('resetQ'))};
+ const c=useMemo(()=>calc(S),[S]);
+ if(!sess)return h`<${Lock} t=${t} onOk=${setSess}/>`;
+ const unread=S.reports.filter(r=>!r.read).length,badge={ship:S.shipments.length,cars:S.cars.length,reps:unread};
+ const SEC={dash:Dashboard,ship:Shipments,cars:Cars,sells:Sells,exp:Expenses,reps:Reports,sett:Settings},View=SEC[sec];
+ const logout=()=>{dropSess();setSess(null)};
+ return h`<${Ctx.Provider} value=${{t,lang,setLang,dark,setDark,S,c,q,act,go,sess,setSess,pre,setPre}}>
+ <div class="app">${drawer?h`<div class="scr" onClick=${()=>setDrawer(false)}></div>`:null}
+  <aside class=${'side glass'+(drawer?' o':'')}><div class="logo"><${Logo}/><div><b>NEJASHI</b><small>ADMIN</small></div></div>
+   ${NAV.map(g=>h`<div key=${g[0]}><div class="grp">${t(g[0])}</div>${g[1].map(k=>h`<button key=${k} class=${'nv'+(sec===k?' on':'')} onClick=${()=>go(k)}><${Ic} n=${k}/><span>${t(k)}</span>${badge[k]?h`<em class="bd" style=${{fontStyle:'normal'}}>${badge[k]}</em>`:null}</button>`)}</div>`)}
+   <div class="sfoot"><a class="btn" href="index.html">${t('back')}</a><button class="btn dg" onClick=${logout}><${Ic} n="out"/>${t('logout')}</button></div></aside>
+  <div class="content"><header class="top glass"><button class="ib menu" onClick=${()=>setDrawer(true)} aria-label="menu"><${Ic} n="menu"/></button>
+   <div class="srch"><${Ic} n="search"/><input value=${q} onChange=${e=>setQ(e.target.value)} placeholder=${t('search')} aria-label="search"/></div>
+   <button class="ib hm" onClick=${()=>setLang(lang==='en'?'am':'en')} aria-label="language">${lang==='en'?'አማ':'EN'}</button>
+   <button class="ib" onClick=${()=>setDark(!dark)} aria-label="theme"><${Ic} n=${dark?'sun':'moon'}/></button>
+   <button class="ib" onClick=${()=>go('reps')} aria-label="reports"><${Ic} n="bell"/>${unread?h`<em class="bd" style=${{fontStyle:'normal'}}>${unread}</em>`:null}</button>
+   <div class="me"><i>${(sess.name||sess.username||'A').slice(0,1).toUpperCase()}</i><span>${sess.name||sess.username}</span></div></header>
+   <main class="panel glass"><${View} key=${sec+lang}/></main></div></div>
+ ${dlg?h`<${Modal} title=${t('sure')} onClose=${()=>setDlg(null)}><p style=${{marginBottom:18,color:'var(--mut)'}}>${dlg.msg||''}</p><div class="acts" style=${{justifyContent:'flex-end'}}><button class="btn" onClick=${()=>setDlg(null)}>${t('cancel')}</button><button class="btn p" onClick=${()=>{dlg.fn();setDlg(null)}}>${t('del')}</button></div><//>`:null}
+ <div class="toasts">${toasts.map(x=>h`<div key=${x.id} class="toast"><span>${x.m}</span>${x.btn?h`<button onClick=${x.btn.f}>${x.btn.l}</button>`:null}</div>`)}</div><//>`}
+
+/* ---------- background: golden wave + sparks (same as the home page) ---------- */
+function init(){
+ const S={w:innerWidth,h:innerHeight},PR=()=>Math.min(devicePixelRatio,innerWidth<700?1.25:1.5);
+ const rb=new THREE.WebGLRenderer({canvas:document.getElementById('bg'),antialias:false});rb.setPixelRatio(PR());rb.setSize(S.w,S.h);
+ const U={uTime:{value:0},uResolution:{value:new THREE.Vector2(S.w,S.h)},uMouse:{value:new THREE.Vector2()},uScroll:{value:0},uDark:{value:0}};
+ const FS=`uniform float uTime;uniform vec2 uResolution;uniform vec2 uMouse;uniform float uScroll;uniform float uDark;
+ vec3 P(vec3 a,vec3 b,vec3 c,vec3 d,float t,float k){return mix(mix(a,b,t),mix(c,d,t),k);}
+ void main(){vec2 uv=(gl_FragCoord.xy-.5*uResolution.xy)/uResolution.y;float aspect=uResolution.x/uResolution.y;float time=uTime*.08;float scroll=uScroll;
+ float a1=.6,a2=-.7,a3=1.2,f1=2.4,f2=3.2,f3=4.;vec2 w=uv;float sd=scroll*5.;
+ w.x+=sin(uv.y*2.5+time*.2+sd)*.35;w.y+=cos(uv.x*2.5-time*.15-sd*.8)*.35;
+ w.x+=sin(uv.y*1.2-time*.1-sd*1.5)*.25;w.y+=cos(uv.x*1.2+time*.18+sd*1.2)*.25;
+ w+=vec2(scroll*.04,-scroll*.02)+vec2(uMouse.x*aspect*.05,uMouse.y*.05);
+ float w1=sin(dot(w,vec2(cos(a1),sin(a1)))*f1+time);
+ float w2=cos(dot(w,vec2(cos(a2),sin(a2)))*f2-time*1.4+w1*.4);
+ float w3=sin(dot(w,vec2(cos(a3),sin(a3)))*f3+time*1.8+w2*.5);
+ float wf=w1*.5+w2*.35+w3*.15;
+ float crest=pow(max(0.,1.-abs(wf-.1)),2.5)*.5+pow(max(0.,1.-abs(wf-.15)),8.)*.9;
+ float t=smoothstep(0.,1.,scroll),k=uDark;
+ vec3 cs=P(vec3(.894,.827,.702),vec3(.72,.80,.84),vec3(.105,.082,.064),vec3(.05,.07,.09),t,k);
+ vec3 c2=P(vec3(.85,.76,.60),vec3(.64,.74,.80),vec3(.15,.115,.085),vec3(.08,.12,.17),t,k);
+ vec3 c1=P(vec3(.77,.65,.47),vec3(.54,.67,.75),vec3(.21,.16,.11),vec3(.11,.18,.26),t,k);
+ vec3 cc=P(vec3(.05,.04,.03),vec3(.04,.05,.06),vec3(.30,.20,.12),vec3(.18,.32,.50),t,k);
+ vec3 col=cs;col=mix(col,c2,smoothstep(-.6,.2,wf));col=mix(col,c1,smoothstep(0.,.8,wf));
+ col+=cc*crest*1.4;col*=1.-dot(uv,uv)*.12;gl_FragColor=vec4(col,1.);}`;
+ const bs=new THREE.Scene(),bcam=new THREE.PerspectiveCamera();
+ const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FS,uniforms:U,depthTest:false}));quad.frustumCulled=false;bs.add(quad);
+ const rf=new THREE.WebGLRenderer({canvas:document.getElementById('fx'),alpha:true,antialias:true});rf.setPixelRatio(PR());rf.setSize(S.w,S.h);rf.setClearColor(0x000000,0);
+ const fs=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,S.w/S.h,.1,100);cam.position.set(0,.2,4.2);
+ const NS=innerWidth<700?220:380,sd=[],g=new THREE.BufferGeometry(),pos=new Float32Array(NS*3),col=new Float32Array(NS*3);
+ for(let i=0;i<NS;i++){pos[i*3]=(Math.random()-.5)*6.5;pos[i*3+1]=(Math.random()-.5)*5-.5;pos[i*3+2]=(Math.random()-.5)*6.5;const b=.8+Math.random()*.2;col.set([b,b*(.92+Math.random()*.08),b],i*3);
+  sd.push({sx:(Math.random()-.5)*.4,sy:.15+Math.random()*.3,sz:(Math.random()-.5)*.4,ss:.5+Math.random()*1.5,sr:.05+Math.random()*.15,ph:Math.random()*6.283})}
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ const sc=document.createElement('canvas');sc.width=sc.height=16;const x=sc.getContext('2d'),gr=x.createRadialGradient(8,8,0,8,8,8);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.85)');gr.addColorStop(.6,'rgba(255,255,255,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,16,16);
+ const mat=new THREE.PointsMaterial({size:.032,vertexColors:true,transparent:true,opacity:.8,depthWrite:false,map:new THREE.CanvasTexture(sc)}),sparks=new THREE.Points(g,mat);fs.add(sparks);
+ const clock=new THREE.Clock();let mx=0,my=0,tmx=0,tmy=0,cs=0,dk=0,lastD=null,raf;
+ const mm=e=>{tmx=e.clientX/innerWidth*2-1;tmy=e.clientY/innerHeight*2-1};
+ const rs=()=>{S.w=innerWidth;S.h=innerHeight;cam.aspect=S.w/S.h;cam.updateProjectionMatrix();rb.setPixelRatio(PR());rf.setPixelRatio(PR());rb.setSize(S.w,S.h);rf.setSize(S.w,S.h);U.uResolution.value.set(S.w,S.h)};
+ addEventListener('mousemove',mm);addEventListener('resize',rs);
+ function animate(){raf=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.getElapsedTime();
+  const ts=(window.__sec||0)*.9;cs+=(ts-cs)*.03;mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
+  const target=document.documentElement.dataset.theme==='dark'?1:0;dk+=(target-dk)*.07;U.uDark.value=dk;
+  const P=sparks.geometry.attributes.position.array,sm=1+Math.abs(ts-cs)*9;
+  for(let i=0;i<NS;i++){const j=i*3,d=sd[i];P[j]+=d.sx*dt*sm;P[j+1]+=d.sy*dt*sm;P[j+2]+=d.sz*dt*sm;P[j]+=Math.sin(t*d.ss+d.ph)*d.sr*dt;P[j+2]+=Math.cos(t*d.ss+d.ph)*d.sr*dt;
+   if(P[j+1]>3||Math.abs(P[j])>3.5||Math.abs(P[j+2])>3.5){P[j+1]=-2.5;P[j]=(Math.random()-.5)*3;P[j+2]=(Math.random()-.5)*3}}
+  sparks.geometry.attributes.position.needsUpdate=true;
+  const isD=dk>.5;if(isD!==lastD){lastD=isD;mat.blending=isD?THREE.AdditiveBlending:THREE.NormalBlending;mat.opacity=isD?.85:.8;mat.needsUpdate=true}
+  const e=cs*cs*(3-2*cs),gold=isD?[1,.74,.3]:[.72,.42,.04],oc=isD?[.28,.68,1]:[.05,.36,.66];mat.color.setRGB(gold[0]+(oc[0]-gold[0])*e,gold[1]+(oc[1]-gold[1])*e,gold[2]+(oc[2]-gold[2])*e);
+  cam.position.set(mx*.5,.2,4.2);cam.lookAt(0,0,0);U.uTime.value=t;U.uMouse.value.set(mx,-my);U.uScroll.value=cs;rb.render(bs,bcam);rf.render(fs,cam)}
+ animate();return()=>{cancelAnimationFrame(raf);removeEventListener('mousemove',mm);removeEventListener('resize',rs)}
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
+</script>
+</body>
+</html>
